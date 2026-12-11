@@ -100,6 +100,7 @@ export default function RegisterPage() {
                         type="password"
                         name="password"
                         placeholder="Password"
+                        minLength={6}
                         value={formData.password}
                         onChange={handleChange}
                         required
