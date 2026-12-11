@@ -72,8 +72,9 @@ router.get("/:id", async (req, res) => {
 router.post("/", protect,
     upload.single("image"),
     [
-        body('title').trim().notEmpty().isLength({ max: 200 }),
-        body('content').isString().custom((value) => {
+        body('title').trim().notEmpty().withMessage("Title is required")
+        .isLength({ max: 200 }).withMessage("Title must be 200 characters or fewer"),
+        body('content').isString().withMessage("Content is required").custom((value) => {
             const text = value
                 .replace(/<[^>]*>/g, "")
                 .replace(/&nbsp;/g, " ")
@@ -81,7 +82,7 @@ router.post("/", protect,
             if (!text) throw new Error("Content cannot be empty");
             return true;
         }),
-        body('category').trim().notEmpty(),
+        body('category').trim().notEmpty().withMessage("Category is required"),
     ]
     ,createPost);
 
