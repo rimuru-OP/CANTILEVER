@@ -13,6 +13,7 @@ export default function PostsPage() {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [totalPosts, setTotalPosts] = useState(0);
+    const [error, setError] = useState("");
 
     const [searchParams] = useSearchParams();
     const searchQuery = searchParams.get("search") || "";
@@ -25,6 +26,7 @@ export default function PostsPage() {
 
         const fetchPosts = async () => {
             setLoading(true);
+            setError("");
             try {
                 const params = new URLSearchParams({
                     page:  currentPage,
@@ -34,11 +36,16 @@ export default function PostsPage() {
 
                 const response = await apiFetch(`/api/posts?${params}`);
                 const data = await response.json();
-                setPosts(data.posts);
-                setTotalPages(data.totalPages);
-                setTotalPosts(data.totalPosts);
+                if (!response.ok) {
+                    throw new Error(data.message || "Failed to load posts.");
+                }
+                setPosts(data.posts ?? []);
+                setTotalPages(data.totalPages ?? 1);
+                setTotalPosts(data.totalPosts ?? 0);
             } catch (err) {
                 console.error("Failed to fetch posts:", err);
+                setPosts([]);
+                setError("Couldn't load posts. Please try again.");
             } finally {
                 setLoading(false);
             }
@@ -84,7 +91,7 @@ export default function PostsPage() {
                         ))
                     ) : (
                         <p style={{ gridColumn: "1/-1", textAlign: "center", padding: "3rem" }}>
-                            No posts found.
+                            {error || "No posts found."}
                         </p>
                     )}
                 </div>
