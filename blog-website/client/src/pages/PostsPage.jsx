@@ -12,6 +12,7 @@ export default function PostsPage() {
     const [loading, setLoading]       = useState(true);
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
+    const [totalPosts, setTotalPosts] = useState(0);
 
     const [searchParams] = useSearchParams();
     const searchQuery = searchParams.get("search") || "";
@@ -35,6 +36,7 @@ export default function PostsPage() {
                 const data = await response.json();
                 setPosts(data.posts);
                 setTotalPages(data.totalPages);
+                setTotalPosts(data.totalPosts);
             } catch (err) {
                 console.error("Failed to fetch posts:", err);
             } finally {
@@ -70,7 +72,7 @@ export default function PostsPage() {
                     </h1>
                     <p>
                         {searchQuery
-                            ? `${posts.length} post${posts.length !== 1 ? "s" : ""} found`
+                            ? `${totalPosts} post${totalPosts !== 1 ? "s" : ""} found`
                             : "Discover stories, ideas, and insights from creators around the world."}
                     </p>
                 </div>
@@ -87,7 +89,7 @@ export default function PostsPage() {
                     )}
                 </div>
 
-                {!searchQuery && (
+                {totalPages > 1 && (
                     <div style={{ display: "flex", justifyContent: "center", gap: "1rem", padding: "2rem" }}>
                         <button
                             onClick={() => setCurrentPage((p) => p - 1)}
