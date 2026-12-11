@@ -73,7 +73,14 @@ router.post("/", protect,
     upload.single("image"),
     [
         body('title').trim().notEmpty().isLength({ max: 200 }),
-        body('content').notEmpty(),
+        body('content').isString().custom((value) => {
+            const text = value
+                .replace(/<[^>]*>/g, "")
+                .replace(/&nbsp;/g, " ")
+                .trim();
+            if (!text) throw new Error("Content cannot be empty");
+            return true;
+        }),
         body('category').trim().notEmpty(),
     ]
     ,createPost);
