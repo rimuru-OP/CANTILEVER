@@ -4,12 +4,12 @@ import Sidebar from "./Sidebar.jsx";
 
 export default function MainContent() {
     return (
-        <main className="divider">
+        <div className="divider">
 
             <LatestPosts />
 
             <Sidebar />
 
-        </main>
+        </div>
     );
 }
