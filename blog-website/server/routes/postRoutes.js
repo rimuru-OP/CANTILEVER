@@ -4,7 +4,11 @@ const Post = require("../models/Post.js");
 const protect = require("../middleware/authMiddleware.js");
 const {body, validationResult} = require('express-validator');
 const upload = require("../middleware/uploadMiddleware.js");
+const MAX_LIMIT = 100;
+const MAX_SEARCH_LENGTH = 100;
 
+// Treat user input as literal text, not a regex pattern.
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const {
     createPost,
     deletePost,
@@ -14,17 +18,21 @@ const {
 // get all posts
 router.get("/", async (req, res) => {
     try {
-        const page   = parseInt(req.query.page)  || 1;
-        const limit  = parseInt(req.query.limit) || 10;
+        const page   = Math.max(parseInt(req.query.page) || 1, 1);
+        const limit  = Math.min(Math.max(parseInt(req.query.limit) || 10, 1), MAX_LIMIT);
+
         const skip   = (page - 1) * limit;
-        const search = req.query.search || "";
+        const search = typeof req.query.search === "string"
+            ? req.query.search.trim().slice(0, MAX_SEARCH_LENGTH)
+            : "";
+
 
         const query = search
             ? {
                 $or: [
-                    { title:       { $regex: search, $options: "i" } },
-                    { description: { $regex: search, $options: "i" } },
-                    { category:    { $regex: search, $options: "i" } },
+                    { title:       { $regex: escapeRegex(search), $options: "i" } },
+                    { description: { $regex: escapeRegex(search), $options: "i" } },
+                    { category:    { $regex: escapeRegex(search), $options: "i" } },
                 ],
               }
             : {};
