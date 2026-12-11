@@ -10,15 +10,22 @@ const registerUser = async(req, res) => {
             password,
         } = req.body;
         
-        //check existing user
+       //check existing user (email or username)
+        const normalizedEmail = email?.trim().toLowerCase();
+        const normalizedUsername = username?.trim();
+
         const existingUser = await User.findOne({
-            email
+            $or: [
+                { email: normalizedEmail },
+                { username: normalizedUsername },
+            ],
         });
 
-        if(existingUser){
-            return res.status(400).json({
-                message: "User already exists",
-            })
+        if (existingUser) {
+            const field = existingUser.email === normalizedEmail ? "Email" : "Username";
+            return res.status(409).json({
+                message: `${field} is already in use`,
+            });
         }
 
         //password hashed
@@ -61,6 +68,14 @@ const registerUser = async(req, res) => {
             },
         });
     } catch (err){
+        // Two signups can pass the check above at the same time; the unique
+        // index then rejects the second one.
+        if (err.code === 11000) {
+            const field = err.keyPattern?.email ? "Email" : "Username";
+            return res.status(409).json({
+                message: `${field} is already in use`,
+            });
+        }
         res.status(500).json({ message: "Server error" });
     }
 }
