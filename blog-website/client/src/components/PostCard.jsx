@@ -32,7 +32,7 @@ export default function PostCard({ post }) {
                     <p>{post.description}</p>
 
                     <div className="post-meta">
-                        <span>{post.author}</span>
+                        <span>{post.user?.username}</span>
                         <span>{formattedDate}</span>
                     </div>
 
