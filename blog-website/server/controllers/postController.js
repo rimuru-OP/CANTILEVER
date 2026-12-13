@@ -146,6 +146,7 @@ const updatePost = async (req, res) => {
         res.status(200).json(updatedPost);
 
     } catch (err) {
+        console.error("updatePost failed:", err);
         res.status(500).json({ message: "Server error" });
     }
 
