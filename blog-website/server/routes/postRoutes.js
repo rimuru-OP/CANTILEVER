@@ -3,7 +3,8 @@ const router = express.Router();
 const Post = require("../models/Post.js");
 const protect = require("../middleware/authMiddleware.js");
 const {body, validationResult} = require('express-validator');
-const upload = require("../middleware/uploadMiddleware.js");
+const { uploadImage } = require("../middleware/uploadMiddleware.js");
+const validateObjectId = require("../middleware/validateObjectId.js")
 const MAX_LIMIT = 100;
 const MAX_SEARCH_LENGTH = 100;
 
@@ -58,7 +59,7 @@ router.get("/", async (req, res) => {
 
 //get single post
 
-router.get("/:id", async (req, res) => {
+router.get("/:id", validateObjectId, async (req, res) => {
     try{
         const post = await Post.findById(req.params.id)
             .populate("user", "username");
@@ -78,7 +79,7 @@ router.get("/:id", async (req, res) => {
 
 //create post
 router.post("/", protect,
-    upload.single("image"),
+    uploadImage,
     [
         body('title').trim().notEmpty().withMessage("Title is required")
         .isLength({ max: 200 }).withMessage("Title must be 200 characters or fewer"),
@@ -95,13 +96,14 @@ router.post("/", protect,
     ,createPost);
 
 //delete post
-router.delete("/:id", protect, deletePost);
+router.delete("/:id", validateObjectId, protect, deletePost);
 
 //update post
 router.put(
     "/:id",
+    validateObjectId,
     protect,
-    upload.single("image"),
+    uploadImage,
     updatePost,
 );
 module.exports = router;
